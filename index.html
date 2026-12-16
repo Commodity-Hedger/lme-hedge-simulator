@@ -143,6 +143,8 @@ input[type=number]::placeholder{color:#8A7A3A}
 .fixed{font-size:.9rem;padding:8px 10px;background:var(--field);border:1px solid var(--line);border-radius:6px}
 .err{background:var(--field);border-left:3px solid var(--loss);padding:10px 12px;font-size:.9rem}
 .note{font-size:.8rem;color:var(--muted);line-height:1.6;max-width:80ch}
+.leftcol{min-width:0}
+.curvetag{font-size:.8rem;color:var(--muted);margin:8px 4px 0}
 .hidden{display:none!important}
 </style>
 </head>
@@ -156,6 +158,7 @@ input[type=number]::placeholder{color:#8A7A3A}
   </header>
 
   <div class="layout">
+    <div class="leftcol">
     <form class="panel" id="inputs" onsubmit="return false">
       <fieldset>
         <legend>실물 거래</legend>
@@ -275,6 +278,8 @@ input[type=number]::placeholder{color:#8A7A3A}
         <p class="hint">기간 말은 가장 늦은 후보월의 말일입니다.</p>
       </fieldset>
     </form>
+    <p class="curvetag" id="curveTag"></p>
+    </div>
 
     <section class="results" aria-live="polite">
       <div id="errBox" class="err hidden"></div>
@@ -560,6 +565,7 @@ function render(){
   const metal = $('metal').value, C = CURVE[metal];
   $('curveInfo').textContent = '스프레드 기준: ' + CURVE_DATE + ' 커브' + (CURVE_SRC === 'default' ? ' (기본값)' : '') + ', Cash ' + fmtD(parseDate(C.cash)) + ', 3M ' + fmtD(parseDate(C.m3)) + '. 가격결정일은 ' + fmtD(P_LO) + '~' + fmtD(P_HI) + ' 영업일 중에서 고릅니다.';
   let prevBiz = TODAY - DAY; while (!isBiz(prevBiz)) prevBiz -= DAY;
+  $('curveTag').textContent = 'curve: ' + String(CURVE_DATE).replace(/-/g, '.');
   const stale = Math.round((TODAY - parseDate(CURVE_DATE))/DAY);
   if (!$('evalStatus').dataset.msg) $('evalStatus').innerHTML = parseDate(CURVE_DATE) < prevBiz ? '<span class="bad">커브가 ' + stale + '일 전 기준입니다. 오늘 커브를 올려주세요.</span>' : '<span class="ok">최신 커브 사용 중</span>';
   const pdm = ymd(pdate).m + 1;
