@@ -45,7 +45,10 @@ def main(path):
     data = {n: p for n in SHEETS if n in wb.sheetnames and (p := parse_sheet(wb[n]))}
     missing = [n for n in SHEETS if n not in data]
     if missing: sys.exit(f"{', '.join(missing)} 시트에서 커브를 찾지 못했습니다. 파일 형식을 확인하세요. (저장 안 함)")
-    date = f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:]}" if m else data["CU"]["cash"]
+    # 기준일은 평가표 날짜(파일명의 YYYYMMDD). Cash 날짜(T+2)로 대신하면 미래 날짜가 되어
+    # 이후 갱신이 "이미 최신"으로 막히므로, 파일명에 날짜가 없으면 저장하지 않는다.
+    if not m: sys.exit("파일명에서 날짜(YYYYMMDD)를 찾지 못했습니다. 원래 첨부 파일명 그대로 넘기세요. (저장 안 함)")
+    date = f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:]}"
     if OUT.exists():
         old = json.loads(OUT.read_text(encoding="utf-8"))
         if old.get("date", "") >= date:
